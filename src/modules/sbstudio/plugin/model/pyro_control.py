@@ -201,13 +201,37 @@ class PyroControlPanelProperties(PropertyGroup):
 
     primary_color = ColorProperty(
         name="Primary Color",
-        description="The primary color of the pyro effect",
+        description="The first color of the pyro effect",
         default=(1.0, 1.0, 1.0)
     )
 
     secondary_color = ColorProperty(
         name="Secondary Color",
-        description="The secondary color of the pyro effect",
+        description="The second color of the pyro effect",
+        default=(0.0, 0.0, 0.0)
+    )
+
+    tertiary_color = ColorProperty(
+        name="Tertiary Color",
+        description="The third color of the pyro effect",
+        default=(0.0, 0.0, 0.0)
+    )
+
+    quaternary_color = ColorProperty(
+        name="Quaternary Color",
+        description="The fourth color of the pyro effect",
+        default=(0.0, 0.0, 0.0)
+    )
+
+    quinary_color = ColorProperty(
+        name="Quinary Color",
+        description="The fifth color of the pyro effect",
+        default=(0.0, 0.0, 0.0)
+    )
+
+    senary_color = ColorProperty(
+        name="Senary Color",
+        description="The sixth color of the pyro effect",
         default=(0.0, 0.0, 0.0)
     )
 

@@ -6,7 +6,39 @@ from typing import Any, TypeVar
 
 import bpy
 
-__all__ = ("PyroMarkers", "PyroPayload")
+__all__ = (
+    "PyroMarkers",
+    "PyroPayload",
+    "PYRO_COLOR_FIELDS",
+    "PYRO_COLOR_DEFAULTS",
+)
+
+RGBColor = tuple[float, float, float]
+
+PYRO_COLOR_FIELDS: tuple[str, ...] = (
+    "primary_color",
+    "secondary_color",
+    "tertiary_color",
+    "quaternary_color",
+    "quinary_color",
+    "senary_color",
+)
+"""Names of the color fields of a pyro effect, in order."""
+
+PYRO_COLOR_DEFAULTS: dict[str, RGBColor] = {
+    name: (1.0, 1.0, 1.0) if name == "primary_color" else (0.0, 0.0, 0.0)
+    for name in PYRO_COLOR_FIELDS
+}
+"""Default value of each pyro color field: white primary, black for the rest."""
+
+
+def _parse_color(value: Any, default: RGBColor) -> RGBColor:
+    if isinstance(value, (list, tuple)) and len(value) >= 3:
+        try:
+            return tuple(float(c) for c in value[:3])  # type: ignore
+        except (TypeError, ValueError):
+            pass
+    return default
 
 C = TypeVar("C", bound="PyroMarkers")
 
@@ -48,11 +80,23 @@ class PyroMarker:
     yaw: int
     roll: int
 
-    primary_color: tuple[float, float, float]
+    primary_color: RGBColor
     """Primary color (R, G, B) with values from 0 to 1."""
 
-    secondary_color: tuple[float, float, float]
+    secondary_color: RGBColor
     """Secondary color (R, G, B) with values from 0 to 1."""
+
+    tertiary_color: RGBColor
+    """Tertiary color (R, G, B) with values from 0 to 1."""
+
+    quaternary_color: RGBColor
+    """Quaternary color (R, G, B) with values from 0 to 1."""
+
+    quinary_color: RGBColor
+    """Quinary color (R, G, B) with values from 0 to 1."""
+
+    senary_color: RGBColor
+    """Senary color (R, G, B) with values from 0 to 1."""
 
     volume: float
     """Volume level from 0 to 1."""
@@ -73,21 +117,21 @@ class PyroMarker:
         yaw = data.get("yaw", 0)
         roll = data.get("roll", 0)
         
-        primary_color = data.get("primary_color", (1.0, 1.0, 1.0))
-        if isinstance(primary_color, (list, tuple)):
-            primary_color = tuple(float(c) for c in primary_color)
-        else:
-            primary_color = (1.0, 1.0, 1.0)
-        
-        secondary_color = data.get("secondary_color", (0.0, 0.0, 0.0))
-        if isinstance(secondary_color, (list, tuple)):
-            secondary_color = tuple(float(c) for c in secondary_color)
-        else:
-            secondary_color = (0.0, 0.0, 0.0)
-        
+        # Older data has only primary and secondary colors; the rest
+        # fall back to their defaults
+        colors = {
+            name: _parse_color(data.get(name), default)
+            for name, default in PYRO_COLOR_DEFAULTS.items()
+        }
+
         volume = float(data.get("volume", 1.0))
 
-        return cls(payload=PyroPayload(**payload), channel=int(channel), pitch=int(pitch), yaw=int(yaw), roll=int(roll), primary_color=primary_color, secondary_color=secondary_color, volume=volume)
+        return cls(payload=PyroPayload(**payload), channel=int(channel), pitch=int(pitch), yaw=int(yaw), roll=int(roll), volume=volume, **colors)
+
+    @property
+    def colors(self) -> tuple[RGBColor, ...]:
+        """All colors of the effect, in the order of PYRO_COLOR_FIELDS."""
+        return tuple(getattr(self, name) for name in PYRO_COLOR_FIELDS)
 
     def is_active_at_frame(self, frame: int, fps: float) -> bool:
         return False
@@ -147,8 +191,9 @@ class PyroMarkers:
         #BUT in the payload key name, we will store a entire json string
 
         actual_events = [
-            #time, channel, pitch, yaw, roll, primary_color, secondary_color, volume, prefire time, duration
-            [round(frame / fps, ndigits=ndigits), self.markers[frame].channel, self.markers[frame].pitch, self.markers[frame].yaw, self.markers[frame].roll, self.markers[frame].primary_color, self.markers[frame].secondary_color, round(self.markers[frame].volume, ndigits=ndigits), round(self.markers[frame].payload.prefire_time, ndigits=ndigits), round(self.markers[frame].payload.duration, ndigits=ndigits)]
+            #time, channel, pitch, yaw, roll, primary_color, secondary_color, volume, prefire time, duration, tertiary_color, quaternary_color, quinary_color, senary_color
+            #(the new colors are appended at the end so that the positions of the older fields stay the same)
+            [round(frame / fps, ndigits=ndigits), self.markers[frame].channel, self.markers[frame].pitch, self.markers[frame].yaw, self.markers[frame].roll, self.markers[frame].primary_color, self.markers[frame].secondary_color, round(self.markers[frame].volume, ndigits=ndigits), round(self.markers[frame].payload.prefire_time, ndigits=ndigits), round(self.markers[frame].payload.duration, ndigits=ndigits), self.markers[frame].tertiary_color, self.markers[frame].quaternary_color, self.markers[frame].quinary_color, self.markers[frame].senary_color]
             for frame in keys
         ]
 

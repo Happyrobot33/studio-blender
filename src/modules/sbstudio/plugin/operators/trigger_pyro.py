@@ -2,7 +2,7 @@ from bpy.props import EnumProperty, FloatProperty, IntProperty, StringProperty
 from bpy.types import Operator
 
 from sbstudio.plugin.props.color import ColorProperty
-from sbstudio.model.pyro_markers import PyroMarker, PyroPayload
+from sbstudio.model.pyro_markers import PYRO_COLOR_FIELDS, PyroMarker, PyroPayload
 from sbstudio.plugin.selection import get_selected_drones
 from sbstudio.plugin.utils.pyro_markers import add_pyro_marker_to_object, get_pyro_markers_of_object
 from sbstudio.plugin.constants import Collections
@@ -93,13 +93,37 @@ class TriggerPyroOnSelectedDronesOperator(Operator):
 
     primary_color = ColorProperty(
         name="Primary Color",
-        description="The primary color of the pyro effect",
+        description="The first color of the pyro effect",
         default=(1.0, 1.0, 1.0)
     )
 
     secondary_color = ColorProperty(
         name="Secondary Color",
-        description="The secondary color of the pyro effect",
+        description="The second color of the pyro effect",
+        default=(0.0, 0.0, 0.0)
+    )
+
+    tertiary_color = ColorProperty(
+        name="Tertiary Color",
+        description="The third color of the pyro effect",
+        default=(0.0, 0.0, 0.0)
+    )
+
+    quaternary_color = ColorProperty(
+        name="Quaternary Color",
+        description="The fourth color of the pyro effect",
+        default=(0.0, 0.0, 0.0)
+    )
+
+    quinary_color = ColorProperty(
+        name="Quinary Color",
+        description="The fifth color of the pyro effect",
+        default=(0.0, 0.0, 0.0)
+    )
+
+    senary_color = ColorProperty(
+        name="Senary Color",
+        description="The sixth color of the pyro effect",
         default=(0.0, 0.0, 0.0)
     )
 
@@ -131,8 +155,8 @@ class TriggerPyroOnSelectedDronesOperator(Operator):
         self.pitch = pyro_control.pitch
         self.yaw = pyro_control.yaw
         self.roll = pyro_control.roll
-        self.primary_color = pyro_control.primary_color
-        self.secondary_color = pyro_control.secondary_color
+        for name in PYRO_COLOR_FIELDS:
+            setattr(self, name, getattr(pyro_control, name))
         self.volume = pyro_control.volume
 
         if event.type == "LEFTMOUSE":
@@ -175,8 +199,7 @@ class TriggerPyroOnSelectedDronesOperator(Operator):
                 pitch=self.pitch,
                 yaw=self.yaw,
                 roll=self.roll,
-                primary_color=tuple(self.primary_color),
-                secondary_color=tuple(self.secondary_color),
+                **{name: tuple(getattr(self, name)) for name in PYRO_COLOR_FIELDS},
                 volume=self.volume
             ),
         )

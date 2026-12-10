@@ -2,7 +2,7 @@ from bpy.props import FloatProperty, IntProperty, StringProperty
 from bpy.types import Operator
 
 from sbstudio.plugin.constants import NUM_PYRO_CHANNELS
-from sbstudio.model.pyro_markers import PyroMarker, PyroPayload
+from sbstudio.model.pyro_markers import PYRO_COLOR_FIELDS, PyroMarker, PyroPayload
 from sbstudio.plugin.selection import get_selected_drones
 from sbstudio.plugin.utils.pyro_markers import add_pyro_marker_to_object, get_pyro_markers_of_object
 from sbstudio.plugin.constants import Collections
@@ -58,8 +58,11 @@ class CalculatePyroMarkers(Operator):
                 yaw = markers.markers[frame].yaw
                 roll = markers.markers[frame].roll
                 prefire = markers.markers[frame].payload.prefire_time
-                primary_color = markers.markers[frame].primary_color
-                secondary_color = markers.markers[frame].secondary_color
+                marker = markers.markers[frame]
+                colors_text = ", ".join(
+                    f"{name.removesuffix('_color').capitalize()}: {getattr(marker, name)}"
+                    for name in PYRO_COLOR_FIELDS
+                )
                 volume = markers.markers[frame].volume
                 
                 # Get the channel name from custom channel info if available
@@ -69,4 +72,4 @@ class CalculatePyroMarkers(Operator):
                         channel_name = custom_channel.effect_name
                         break
                 
-                m = scene.timeline_markers.new(name=f"Pyro {channel_name} ({channel}) on {drone.name}, Pitch: {pitch}, Yaw: {yaw}, Roll: {roll}, Primary: {primary_color}, Secondary: {secondary_color}, Volume: {volume:.1f}, Prefire: {prefire}", frame=frame)
+                m = scene.timeline_markers.new(name=f"Pyro {channel_name} ({channel}) on {drone.name}, Pitch: {pitch}, Yaw: {yaw}, Roll: {roll}, {colors_text}, Volume: {volume:.1f}, Prefire: {prefire}", frame=frame)

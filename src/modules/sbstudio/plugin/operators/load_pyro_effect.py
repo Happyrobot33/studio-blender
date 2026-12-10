@@ -3,6 +3,8 @@
 from bpy.types import Context, Operator
 from bpy.props import StringProperty, IntProperty
 
+from sbstudio.model.pyro_markers import PYRO_COLOR_FIELDS
+
 __all__ = ("PYRO_OT_load_effect",)
 
 
@@ -57,8 +59,8 @@ class PYRO_OT_load_effect(Operator):
         pyro_control.pitch = marker.pitch
         pyro_control.yaw = marker.yaw
         pyro_control.roll = marker.roll
-        pyro_control.primary_color = marker.primary_color
-        pyro_control.secondary_color = marker.secondary_color
+        for name in PYRO_COLOR_FIELDS:
+            setattr(pyro_control, name, getattr(marker, name))
         pyro_control.volume = marker.volume
         
         return {'FINISHED'}

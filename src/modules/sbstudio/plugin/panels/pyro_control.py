@@ -8,6 +8,7 @@ from sbstudio.plugin.operators import (
 )
 from sbstudio.plugin.utils.pyro_markers import get_pyro_markers_of_object
 from sbstudio.plugin.model.pyro_control import get_default_pyro_channel_options
+from sbstudio.model.pyro_markers import PYRO_COLOR_FIELDS
 
 
 def get_channel_name(channel_index: str) -> str:
@@ -63,8 +64,9 @@ class PyroControlPanel(Panel):
 
         layout.separator()
 
-        layout.prop(pyro_control, "primary_color")
-        layout.prop(pyro_control, "secondary_color")
+        col = layout.column(align=True)
+        for name in PYRO_COLOR_FIELDS:
+            col.prop(pyro_control, name)
         layout.prop(pyro_control, "volume")
 
         layout.separator()
@@ -142,20 +144,11 @@ class PyroControlPanel(Panel):
                 
                 # Colors
                 colors_box = effect_box.box()
-                colors_row = colors_box.row()
-                
-                # Primary color - display as color swatch
-                r, g, b = marker.primary_color
-                colors_row.label(text="Primary:")
-                colors_row.separator()
-                colors_box.label(text=f"  RGB({r:.2f}, {g:.2f}, {b:.2f})")
-                
-                # Secondary color - display as color swatch
-                r, g, b = marker.secondary_color
-                colors_row2 = colors_box.row()
-                colors_row2.label(text="Secondary:")
-                colors_row2.separator()
-                colors_box.label(text=f"  RGB({r:.2f}, {g:.2f}, {b:.2f})")
+                colors_box.label(text="Colors:", icon="COLOR")
+                for name in PYRO_COLOR_FIELDS:
+                    r, g, b = getattr(marker, name)
+                    label = name.removesuffix("_color").capitalize()
+                    colors_box.label(text=f"  {label}: RGB({r:.2f}, {g:.2f}, {b:.2f})")
                 
                 # Volume
                 volume_row = effect_box.row()
